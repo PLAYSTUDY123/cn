@@ -1,0 +1,47 @@
+================================================================================
+EXPERIMENT 09 - DYNAMIC ROUTING VIA RIPv2 (CISCO PACKET TRACER)
+================================================================================
+
+NOTE: This is a CISCO PACKET TRACER (CPT) experiment.
+- Main file: `router_rip.pkt` (open in Cisco Packet Tracer)
+- Extra C++ demo: `R_version/exp09_rip_bellman_ford.cpp` (only if asked for code!)
+
+Files in this folder:
+- router_rip.pkt                      : Ready Cisco Packet Tracer topology.
+- guide_and_viva.md                   : Complete CPT walkthrough + viva Q&A.
+- images/                             : Topology screenshot.
+- R_version/exp09_rip_bellman_ford.cpp: Optional C++ Bellman-Ford simulation.
+
+--------------------------------------------------------------------------------
+QUICK CPT SETUP & COMMANDS (SAME TOPOLOGY AS EXP 08)
+--------------------------------------------------------------------------------
+1) Same 3 routers (R1 - R2 - R3) and 3 PCs + same interface IPs as Exp 08.
+2) Enable RIPv2 on each router (`version 2` + `no auto-summary`, classful network):
+   On R1:
+     router rip
+      version 2
+      no auto-summary
+      network 10.0.0.0
+      network 192.168.1.0
+   On R2:
+     router rip
+      version 2
+      no auto-summary
+      network 10.0.0.0
+      network 192.168.2.0
+   On R3:
+     router rip
+      version 2
+      no auto-summary
+      network 10.0.0.0
+      network 192.168.3.0
+
+3) Verify:
+   - Press "Fast Forward Time" (RIP sends full routing table every 30 seconds).
+   - Router CLI: `show ip protocols` (send/recv v2) and `show ip route` (routes marked R, AD=120, hop count 1 or 2).
+   - PC1 Command Prompt: `ping 192.168.3.10` -> Replies with TTL=125 (3 routers crossed).
+
+RIP vs OSPF Quick Comparison for Viva:
+- RIP  : Distance-Vector (Bellman-Ford), metric = Hop count (max 15), AD = 120, updates every 30s.
+- OSPF : Link-State (Dijkstra/SPF), metric = Cost (100 Mbps / BW), AD = 110, Hellos 10s / Dead 40s.
+================================================================================

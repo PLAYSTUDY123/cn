@@ -1,0 +1,47 @@
+================================================================================
+EXPERIMENT 17 - PACKET ANALYZER PROGRAM (ETHERNET, IP, TCP, UDP IN C++)
+================================================================================
+
+WHAT IS THIS EXPERIMENT? (Difference from Experiment 14)
+- Experiment 14: You inspect packet headers *visually inside Wireshark*.
+- Experiment 17: You write a *C++ program* that reads raw captured bytes from
+  Wireshark (either a saved `.pcap` file OR a copied hex stream) and decodes the
+  1. Ethernet, 2. IPv4, 3. TCP, and 4. UDP headers in code!
+
+Files in this folder:
+- R_version/exp17_pcap_analyzer.cpp  (Reads a `.pcap` file + pseudocode/expl)
+- R_version/sample_capture.pcap      (Ready 2-packet test file: 1 TCP + 1 UDP!)
+- K_version/HexAnalyzer.cpp          (Paste 1 packet's hex stream from Wireshark!)
+- K_version/PacketAnalyzer.cpp       (Reads a `.pcap` file with detailed flags)
+- K_version/sample_capture.pcap      (Ready test file)
+- guide_and_viva.md                  (Full walkthrough, byte offsets, & viva Q&A)
+
+--------------------------------------------------------------------------------
+METHOD A: USING `.pcap` FILE (R VERSION - `R_version/exp17_pcap_analyzer.cpp`)
+--------------------------------------------------------------------------------
+1. Capture packets in Wireshark on **Ethernet** or **Wi-Fi** (NOT loopback!
+   Loopback packets do not have a 14-byte Ethernet II header).
+   Generate traffic with: `nslookup google.com` and `curl http://example.com`.
+2. Stop capture -> File -> Save As -> change "Save as type" to:
+     `Wireshark/tcpdump/... - pcap (*.pcap)`   (MUST be .pcap, NOT .pcapng!)
+   Save it inside `R_version/` (e.g., `capture.pcap`).
+   (Or test immediately with the included `sample_capture.pcap`!)
+3. Compile & run inside `R_version/`:
+     cd R_version
+     g++ exp17_pcap_analyzer.cpp -o exp17.exe
+     .\exp17.exe
+   Input: `sample_capture.pcap` (or `capture.pcap`)
+   Output: Prints Ethernet Dst/Src MAC & Type, IPv4 Src/Dst IP & Protocol,
+           TCP/UDP Ports & Length, plus total packet summary.
+
+--------------------------------------------------------------------------------
+METHOD B: PASTING HEX STREAM (K VERSION - `K_version/HexAnalyzer.cpp`)
+--------------------------------------------------------------------------------
+1. Capture on Ethernet/Wi-Fi in Wireshark, pick any TCP or UDP packet.
+2. Right-click the packet -> Copy -> "...as a Hex Stream".
+3. Compile & run inside `K_version/`:
+     cd K_version
+     g++ -std=c++17 HexAnalyzer.cpp -o hex_analyzer.exe
+     .\hex_analyzer.exe
+4. Paste the hex line and press Enter -> decodes Ethernet, IPv4, TCP/UDP fields!
+================================================================================

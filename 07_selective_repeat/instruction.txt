@@ -1,0 +1,53 @@
+================================================================================
+EXPERIMENT 07 - SELECTIVE REPEAT SLIDING WINDOW PROTOCOL (SOCKET + WIRESHARK)
+================================================================================
+
+Aim:
+Simulate Selective Repeat ARQ over sockets (only lost/corrupted frames are
+retransmitted; out-of-order frames are buffered) and inspect in Wireshark.
+
+Files in this folder:
+- R_version/exp07_selective_repeat_sender.cpp    (UDP port 9007, pseudocode+expl)
+- R_version/exp07_selective_repeat_receiver.cpp  (UDP port 9007, ~25% NACK)
+- K_version/Sender.cpp                           (TCP port 5003)
+- K_version/Receiver.cpp
+- Socket.h
+- guide_and_viva.md
+
+--------------------------------------------------------------------------------
+HOW TO RUN (R VERSION)
+--------------------------------------------------------------------------------
+Open TWO terminals inside `07_selective_repeat\R_version`:
+
+Compile:
+  g++ exp07_selective_repeat_receiver.cpp -lws2_32 -o rx7.exe
+  g++ exp07_selective_repeat_sender.cpp   -lws2_32 -o tx7.exe
+
+Step 1 (Terminal 1 - Receiver FIRST):
+  .\rx7.exe
+
+Step 2 (Wireshark):
+  Capture on loopback (or Wi-Fi/Ethernet for 2 PCs).
+  Display filter: `udp.port == 9007`
+
+Step 3 (Terminal 2 - Sender):
+  .\tx7.exe
+  Sample inputs:
+    Enter total frames: 8
+    Enter window size: 4
+
+Expected Result:
+- Sender transmits window [1 .. 4].
+- If Frame 2 gets `NACK 2` while 1, 3, 4 get `ACK`, the window slides to [2 .. 5]
+  and ONLY Frame 2 (and new Frame 5) is sent—Frames 3 & 4 are skipped!
+
+--------------------------------------------------------------------------------
+K VERSION (`K_version/`)
+--------------------------------------------------------------------------------
+  cd K_version
+  g++ -std=c++17 Receiver.cpp -lws2_32 -o rx.exe
+  g++ -std=c++17 Sender.cpp   -lws2_32 -o tx.exe
+  (Wireshark filter: `tcp.port == 5003`.)
+
+Two-PC Mode: Replace `"127.0.0.1"` in Sender with Receiver PC's IP (`ipconfig`).
+================================================================================

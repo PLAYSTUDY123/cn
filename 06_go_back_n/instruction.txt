@@ -1,0 +1,53 @@
+================================================================================
+EXPERIMENT 06 - GO-BACK-N SLIDING WINDOW PROTOCOL (SOCKET + WIRESHARK)
+================================================================================
+
+Aim:
+Simulate Go-Back-N Sliding Window ARQ over sockets and capture packet traces
+in Wireshark.
+
+Files in this folder:
+- R_version/exp06_go_back_n_sender.cpp    (UDP port 9006, with pseudocode+expl)
+- R_version/exp06_go_back_n_receiver.cpp  (UDP port 9006, ~20% simulated drop)
+- K_version/Sender.cpp                    (TCP port 5002)
+- K_version/Receiver.cpp
+- Socket.h
+- guide_and_viva.md
+
+--------------------------------------------------------------------------------
+HOW TO RUN (R VERSION)
+--------------------------------------------------------------------------------
+Open TWO terminals inside `06_go_back_n\R_version`:
+
+Compile:
+  g++ exp06_go_back_n_receiver.cpp -lws2_32 -o rx6.exe
+  g++ exp06_go_back_n_sender.cpp   -lws2_32 -o tx6.exe
+
+Step 1 (Terminal 1 - Receiver FIRST):
+  .\rx6.exe
+
+Step 2 (Wireshark):
+  Capture on loopback (or Wi-Fi/Ethernet for 2 PCs).
+  Display filter: `udp.port == 9006`
+
+Step 3 (Terminal 2 - Sender):
+  .\tx6.exe
+  Sample inputs:
+    Enter total frames: 8
+    Enter window size: 4
+
+Expected Result:
+- Sender bursts windows of 4 frames (e.g., [1 .. 4]).
+- If Frame 2 is dropped, Receiver discards out-of-order Frames 3 & 4 and sends
+  cumulative `ACK 1`. Sender times out and goes back to resend from Frame 2!
+
+--------------------------------------------------------------------------------
+K VERSION (`K_version/`)
+--------------------------------------------------------------------------------
+  cd K_version
+  g++ -std=c++17 Receiver.cpp -lws2_32 -o rx.exe
+  g++ -std=c++17 Sender.cpp   -lws2_32 -o tx.exe
+  (Wireshark filter: `tcp.port == 5002`. Lets you choose which frame to drop.)
+
+Two-PC Mode: Replace `"127.0.0.1"` in Sender with Receiver PC's IP (`ipconfig`).
+================================================================================

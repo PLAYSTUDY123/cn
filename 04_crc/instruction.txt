@@ -1,0 +1,54 @@
+================================================================================
+EXPERIMENT 04 - CRC ERROR DETECTION (SOCKET PROGRAMMING + WIRESHARK)
+================================================================================
+
+Aim:
+Implement Cyclic Redundancy Check (CRC) error detection over a peer-to-peer
+socket, optionally flip 1 bit to test error detection, and capture in Wireshark.
+
+Files in this folder:
+- R_version/exp04_crc_sender.cpp    (UDP port 9004, with pseudocode & explanation)
+- R_version/exp04_crc_receiver.cpp  (UDP port 9004, with pseudocode & explanation)
+- K_version/Sender.cpp              (TCP port 5050, auto-resends on NAK)
+- K_version/Receiver.cpp
+- Socket.h
+- guide_and_viva.md
+
+--------------------------------------------------------------------------------
+HOW TO RUN (R VERSION)
+--------------------------------------------------------------------------------
+Open TWO terminals inside `04_crc\R_version`:
+
+Compile:
+  g++ exp04_crc_receiver.cpp -lws2_32 -o rx4.exe
+  g++ exp04_crc_sender.cpp   -lws2_32 -o tx4.exe
+
+Step 1 (Terminal 1 - Receiver FIRST):
+  .\rx4.exe
+
+Step 2 (Wireshark):
+  Capture on loopback (or Wi-Fi/Ethernet for 2 PCs).
+  Display filter: `udp.port == 9004`
+
+Step 3 (Terminal 2 - Sender):
+  .\tx4.exe
+  Sample inputs (Run 1 - no error):
+    Enter binary data (e.g., 1101011011): 1101011011
+    Enter generator (e.g., 10011): 10011
+    Flip bit position (1-15, or 0 for none): 0
+    -> Receiver prints Remainder: 0000 and replies "ACK: No Error".
+
+  Sample inputs (Run 2 - with error):
+    Restart `.\rx4.exe`, run `.\tx4.exe` again with same data/gen and flip bit `3`.
+    -> Receiver sees non-zero remainder and replies "NACK: Error Detected".
+
+--------------------------------------------------------------------------------
+K VERSION (`K_version/`)
+--------------------------------------------------------------------------------
+  cd K_version
+  g++ -std=c++17 Receiver.cpp -lws2_32 -o rx.exe
+  g++ -std=c++17 Sender.cpp   -lws2_32 -o tx.exe
+  (Wireshark filter: `tcp.port == 5050`. Automatically resends clean codeword on NAK.)
+
+Two-PC Mode: Replace `"127.0.0.1"` in Sender with Receiver PC's IP (`ipconfig`).
+================================================================================

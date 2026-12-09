@@ -1,0 +1,53 @@
+================================================================================
+EXPERIMENT 05 - ONE-BIT SLIDING WINDOW ARQ (STOP-AND-WAIT) (SOCKET + WIRESHARK)
+================================================================================
+
+Aim:
+Simulate 1-Bit (Stop-and-Wait) ARQ over sockets with sequence numbers 0/1,
+timeout retransmission, and Wireshark capture.
+
+Files in this folder:
+- R_version/exp05_one_bit_arq_sender.cpp    (UDP port 9005, 1s timeout)
+- R_version/exp05_one_bit_arq_receiver.cpp  (UDP port 9005, ~25% simulated drop)
+- K_version/Sender.cpp                      (TCP port 5001, manual lost frame)
+- K_version/Receiver.cpp
+- Socket.h
+- guide_and_viva.md
+
+--------------------------------------------------------------------------------
+HOW TO RUN (R VERSION)
+--------------------------------------------------------------------------------
+Open TWO terminals inside `05_one_bit_arq\R_version`:
+
+Compile:
+  g++ exp05_one_bit_arq_receiver.cpp -lws2_32 -o rx5.exe
+  g++ exp05_one_bit_arq_sender.cpp   -lws2_32 -o tx5.exe
+
+Step 1 (Terminal 1 - Receiver FIRST):
+  .\rx5.exe
+
+Step 2 (Wireshark):
+  Capture on loopback (or Wi-Fi/Ethernet for 2 PCs).
+  Display filter: `udp.port == 9005`
+
+Step 3 (Terminal 2 - Sender):
+  .\tx5.exe
+  Sample input:
+    Enter number of frames to send: 5
+
+Expected Result:
+- Frames alternate SEQ 0 and SEQ 1 (`FRAME 1 SEQ 0`, `FRAME 2 SEQ 1`, ...).
+- When receiver simulates a drop (~25% chance), sender waits 1 second,
+  prints `Timeout! Retransmitting Frame ...`, and resends the same frame.
+- In Wireshark: you see duplicate `FRAME` datagrams whenever a drop happens!
+
+--------------------------------------------------------------------------------
+K VERSION (`K_version/`)
+--------------------------------------------------------------------------------
+  cd K_version
+  g++ -std=c++17 Receiver.cpp -lws2_32 -o rx.exe
+  g++ -std=c++17 Sender.cpp   -lws2_32 -o tx.exe
+  (Wireshark filter: `tcp.port == 5001`. Lets you pick the exact frame to lose.)
+
+Two-PC Mode: Replace `"127.0.0.1"` in Sender with Receiver PC's IP (`ipconfig`).
+================================================================================

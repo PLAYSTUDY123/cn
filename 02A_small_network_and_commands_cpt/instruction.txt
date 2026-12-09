@@ -1,0 +1,50 @@
+================================================================================
+EXPERIMENT 02A - SMALL NETWORK SETUP & NETWORKING COMMANDS (CISCO PACKET TRACER)
+================================================================================
+
+Aim:
+1. Set up a small wired/wireless network (2-4 PCs using Switch/Hub/Access Point),
+   assign unique IPs, and test with `ping` + Simulation mode in Cisco Packet Tracer.
+2. Run 10 networking commands on the real Windows PC.
+
+Files in this folder:
+- lan_lab.pkt       : Ready Cisco Packet Tracer file.
+- guide_and_viva.md : Full step-by-step clicks, screenshots, and viva Q&A.
+- images/           : Reference topology, ping, and simulation screenshots.
+
+--------------------------------------------------------------------------------
+PART 1: CISCO PACKET TRACER STEPS (IF BUILDING FROM SCRATCH)
+--------------------------------------------------------------------------------
+1. Drag 1 Switch (2960-24TT) and 3 PCs (PC0, PC1, PC2).
+2. Connect each PC (FastEthernet0) to Switch0 (Fa0/1, Fa0/2, Fa0/3) using
+   Copper Straight-Through cables (solid black line).
+3. Click each PC -> Desktop -> IP Configuration -> Static:
+   - PC0: IP 192.168.1.1, Mask 255.255.255.0, Gateway blank
+   - PC1: IP 192.168.1.2, Mask 255.255.255.0, Gateway blank
+   - PC2: IP 192.168.1.3, Mask 255.255.255.0, Gateway blank
+4. Wait until dots turn green (or click Fast Forward Time).
+5. On PC0 -> Desktop -> Command Prompt:
+     ping 192.168.1.2
+     ping 192.168.1.3
+   Expected: 4 replies, TTL=128 (means no router in between).
+6. Click "Simulation" (bottom right) -> Add Simple PDU (closed envelope) ->
+   click PC0 then PC2 -> press Play to watch ICMP travel PC0 -> Switch0 -> PC2.
+
+(If examiner asks for Wireless AP: add AccessPoint-PT + Laptop, replace laptop's
+ wired NIC with WPC300N while powered OFF, set matching SSID + WPA2-PSK on both.)
+
+--------------------------------------------------------------------------------
+PART 2: HANDS-ON COMMANDS ON REAL WINDOWS CMD (NOT INSIDE PACKET TRACER)
+--------------------------------------------------------------------------------
+Open Windows Command Prompt (`cmd`) and run:
+1. ping google.com         (or ping your Default Gateway IP if offline)
+2. pathping google.com       (wait ~1-2 min; shows per-hop packet loss)
+3. ipconfig                  (shows IP, mask, gateway; `ipconfig /all` shows MAC)
+4. arp -a                    (shows IP -> MAC cache on your LAN)
+5. netstat                   (or `netstat -an` for faster numeric output)
+6. nbtstat -n                (shows local Windows NetBIOS names)
+7. nslookup google.com       (queries DNS server for IP)
+8. route print               (shows IPv4 routing table; 0.0.0.0 = default route)
+9. tracert google.com        (lists every router hop using incrementing TTL)
+10. nmap <gateway-ip>        (get gateway IP from `ipconfig`; scans open ports)
+================================================================================

@@ -1,0 +1,45 @@
+================================================================================
+EXPERIMENT 01 - LINE ENCODING SCHEMES (C++ WITH 2D MATRIX)
+================================================================================
+
+Aim:
+Implement Unipolar NRZ, Polar NRZ-L, NRZ Inverted (NRZ-I), Bipolar AMI,
+Manchester, and Differential Manchester Encoding in C++ (with 2D matrix).
+
+Files in this folder:
+- R_version/exp01_line_encoding_2d_matrix.cpp  <-- RECOMMENDED (3xN 2D matrix)
+- R_version/exp01_line_encoding.cpp            (R version + pseudocode & explanation)
+- K_version/LineEncoding.cpp                   (K version, also prints Polar RZ)
+- guide_and_viva.md                            (Theory + viva questions)
+
+Note: No Wireshark needed (this is a standalone program, no network traffic).
+
+How to Compile & Run (Windows PowerShell / CMD):
+1. Open terminal in `R_version/`:
+     cd R_version
+2. Compile the 2D matrix program:
+     g++ exp01_line_encoding_2d_matrix.cpp -o line_encoding_2d.exe
+3. Run it:
+     .\line_encoding_2d.exe
+
+   (To run the original R version or K version instead:)
+     g++ exp01_line_encoding.cpp -o exp01.exe
+     .\exp01.exe
+   or in `K_version/`:
+     g++ -std=c++17 LineEncoding.cpp -o line_encoding.exe
+     .\line_encoding.exe
+
+Sample Inputs to Try:
+- Input 1: `1011001`  -> Shows all 6 waveforms clearly.
+- Input 2: `0000000`  -> Proves Manchester & Diff. Manchester still have mid-bit
+                         transitions (self-clocking), while NRZ schemes stay flat.
+
+Quick Rules to Remember for Viva:
+- Unipolar NRZ : 1 -> +V, 0 -> 0V
+- Polar NRZ-L  : 1 -> +V, 0 -> -V
+- Polar NRZ-I  : 1 -> invert level, 0 -> no change
+- Bipolar AMI  : 0 -> 0V, 1 -> alternates +V and -V (removes DC component)
+- Manchester   : 0 -> +V to -V, 1 -> -V to +V (IEEE 802.3; transition in middle)
+- Diff Manch.  : 0 -> transition at bit start, 1 -> no transition at bit start,
+                 ALWAYS transitions in the middle of every bit.
+================================================================================

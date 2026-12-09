@@ -1,0 +1,52 @@
+================================================================================
+EXPERIMENT 15 - SUBNETTING & IP ADDRESSING SCHEMES (CISCO PACKET TRACER)
+================================================================================
+
+NOTE: This is a CISCO PACKET TRACER (CPT) experiment.
+
+Files in this folder:
+- subnetting.pkt         : Ready Cisco Packet Tracer file (from Student).
+- guide_and_viva.md      : Version A (2 subnets /25, simplest class solution).
+- guide_version_b_vlans.md : Version B (4 subnets /26 with VLANs + trunk).
+- images/                : Topology screenshot.
+
+--------------------------------------------------------------------------------
+SUBNETTING MATH (192.168.1.0/24 SPLIT INTO 2 SUBNETS)
+--------------------------------------------------------------------------------
+- Borrow 1 host bit -> 2^1 = 2 subnets. Host bits left = 7 -> 2^7 - 2 = 126 hosts.
+- New Prefix = /25 | Subnet Mask = 255.255.255.128 | Block size = 128.
+  - Subnet 1: Network 192.168.1.0   | Usable .1 - .126   | Broadcast .127
+  - Subnet 2: Network 192.168.1.128 | Usable .129 - .254 | Broadcast .255
+
+--------------------------------------------------------------------------------
+TOPOLOGY & IP PLAN (1 ROUTER 2911 + 2 SWITCHES 2960 + 4 PCs)
+--------------------------------------------------------------------------------
+- Router0 Gi0/0 -> Switch0 Gi0/1 : 192.168.1.1   / 255.255.255.128
+- Router0 Gi0/1 -> Switch1 Gi0/1 : 192.168.1.129 / 255.255.255.128
+- PC0 (on Switch0): 192.168.1.2   | Mask 255.255.255.128 | GW 192.168.1.1
+- PC1 (on Switch0): 192.168.1.3   | Mask 255.255.255.128 | GW 192.168.1.1
+- PC2 (on Switch1): 192.168.1.130 | Mask 255.255.255.128 | GW 192.168.1.129
+- PC3 (on Switch1): 192.168.1.131 | Mask 255.255.255.128 | GW 192.168.1.129
+
+Router0 CLI Commands:
+  enable
+  configure terminal
+  interface gigabitEthernet 0/0
+   ip address 192.168.1.1 255.255.255.128
+   no shutdown
+   exit
+  interface gigabitEthernet 0/1
+   ip address 192.168.1.129 255.255.255.128
+   no shutdown
+   exit
+  end
+  write memory
+
+Verify & Test Addressing Scheme:
+1. Router0#: `show ip interface brief` & `show ip route` (shows 2 C routes /25).
+2. PC0 -> `ping 192.168.1.3` (TTL=128, same subnet), `ping 192.168.1.130` (TTL=127, across router).
+3. Break-it Tests (test one at a time, then restore):
+   - Wrong mask on PC2 (`255.255.255.0`): PC2 thinks PC0 is local -> ping fails.
+   - Wrong gateway on PC0 (`192.168.1.129`): same subnet works, remote subnet fails.
+   - Assigning `.127` (broadcast) or `.128` (network) to a PC -> PT rejects it.
+================================================================================

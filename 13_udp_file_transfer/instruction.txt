@@ -1,0 +1,47 @@
+================================================================================
+EXPERIMENT 13 - UDP BERKELEY SOCKETS: FILE TRANSFER (SCRIPT, TEXT, AUDIO, VIDEO)
+================================================================================
+
+Aim:
+Transfer 4 types of files (Script, Text, Audio, Video) between two machines
+using UDP Berkeley sockets, with Wireshark traffic analysis.
+
+Files in this folder:
+- R_version/exp13_udp_file_server.cpp  (UDP port 8085, 1-bit seq 0/1 + ACK + "EOF")
+- R_version/exp13_udp_file_client.cpp  (UDP port 8085, 1024-byte chunks + 1s timeout)
+- R_version/sample_script.py           (Ready sample Script file)
+- R_version/sample_text.txt            (Ready sample Text file)
+- K_version/Server.cpp & Client.cpp    (UDP port 5013, raw chunks + "END")
+- Socket.h & guide_and_viva.md
+
+--------------------------------------------------------------------------------
+HOW TO RUN (R VERSION)
+--------------------------------------------------------------------------------
+Open TWO terminals inside `13_udp_file_transfer\R_version`:
+
+Compile:
+  g++ exp13_udp_file_server.cpp -lws2_32 -o srv13.exe
+  g++ exp13_udp_file_client.cpp -lws2_32 -o cli13.exe
+
+Test all 4 file types one by one (Script -> Text -> Audio -> Video):
+1. Wireshark: capture on loopback (or Wi-Fi/Ethernet for 2 PCs), filter `udp.port == 8085`
+2. Terminal 1 (Server FIRST): `.\srv13.exe`
+   Enter output filename: `recv_script.py` (then `recv_text.txt`, `recv_audio.mp3`, `recv_video.mp4`)
+3. Terminal 2 (Client): `.\cli13.exe`
+   Enter file to send: `sample_script.py` (then `sample_text.txt`, and any small `.mp3` / `.mp4`)
+
+Expected:
+- Client sends 1024-byte chunks prefixed with `'0'` / `'1'` sequence bit and
+  waits for the 1-byte ACK before sending the next chunk, then sends `"EOF"`.
+- In Wireshark: notice NO SYN/FIN handshake—only UDP datagrams (8-byte UDP header)
+  going back and forth on port 8085.
+
+--------------------------------------------------------------------------------
+K VERSION (`K_version/` - PORT 5013)
+--------------------------------------------------------------------------------
+  cd K_version
+  g++ -std=c++17 Server.cpp -lws2_32 -o server.exe
+  g++ -std=c++17 Client.cpp -lws2_32 -o client.exe
+
+Two-PC Mode: Replace `"127.0.0.1"` in Client with Server PC's IP (`ipconfig`).
+================================================================================

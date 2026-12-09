@@ -1,0 +1,60 @@
+================================================================================
+EXPERIMENT 10 - TCP BERKELEY SOCKETS: SAY HELLO & FILE TRANSFER (+ WIRESHARK)
+================================================================================
+
+Aim:
+Implement using TCP Berkeley sockets:
+  10a. Say Hello to each other (Server <-> Client)
+  10b. Text File Transfer (Client -> Server)
+Capture 3-way handshake, data packets, and FIN teardown in Wireshark.
+
+Files in this folder:
+- R_version/exp10a_tcp_hello_server.cpp & client.cpp  (Port 8080)
+- R_version/exp10b_tcp_file_server.cpp  & client.cpp  (Port 8081)
+- R_version/sample.txt                                (Ready test file for 10b)
+- K_version/Server.cpp & Client.cpp                   (Combined 10a+10b on Port 5010)
+- Socket.h & guide_and_viva.md
+
+--------------------------------------------------------------------------------
+PART A: SAY HELLO (R VERSION - PORT 8080)
+--------------------------------------------------------------------------------
+Open TWO terminals inside `10_tcp_hello_and_file_transfer\R_version`:
+
+Compile:
+  g++ exp10a_tcp_hello_server.cpp -lws2_32 -o srv10a.exe
+  g++ exp10a_tcp_hello_client.cpp -lws2_32 -o cli10a.exe
+
+Run:
+1. Wireshark: capture on loopback (or Wi-Fi/Ethernet for 2 PCs), filter `tcp.port == 8080`
+2. Terminal 1 (Server FIRST): `.\srv10a.exe`
+3. Terminal 2 (Client):       `.\cli10a.exe`
+Expected: Server prints "Client says: Hello from Client!", Client prints "Server says: Hello from Server!".
+
+--------------------------------------------------------------------------------
+PART B: TEXT FILE TRANSFER (R VERSION - PORT 8081)
+--------------------------------------------------------------------------------
+Compile:
+  g++ exp10b_tcp_file_server.cpp -lws2_32 -o srv10b.exe
+  g++ exp10b_tcp_file_client.cpp -lws2_32 -o cli10b.exe
+
+Run:
+1. Wireshark filter: `tcp.port == 8081`
+2. Terminal 1 (Server FIRST): `.\srv10b.exe`
+3. Terminal 2 (Client):       `.\cli10b.exe`
+   Input: `Enter file name to send: sample.txt`
+Expected: Server saves `received_file.txt` identical to `sample.txt`.
+
+--------------------------------------------------------------------------------
+K VERSION (`K_version/` - PORT 5010)
+--------------------------------------------------------------------------------
+  cd K_version
+  g++ -std=c++17 Server.cpp -lws2_32 -o server.exe
+  g++ -std=c++17 Client.cpp -lws2_32 -o client.exe
+
+In Wireshark, point out:
+- `[SYN]`, `[SYN, ACK]`, `[ACK]` (3-way handshake)
+- `[PSH, ACK]` carrying the message / file bytes
+- `[FIN, ACK]` (connection teardown)
+
+Two-PC Mode: Replace `"127.0.0.1"` in Client with Server PC's IP (`ipconfig`).
+================================================================================

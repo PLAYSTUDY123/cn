@@ -1,0 +1,56 @@
+================================================================================
+EXPERIMENT 11 - TCP BERKELEY SOCKETS: ARITHMETIC & TRIGONOMETRY CALCULATOR
+================================================================================
+
+Aim:
+Implement a TCP Client-Server Calculator for:
+  11a. Arithmetic (+, -, *, /)
+  11b. Trigonometry (sin, cos, tan in degrees)
+Demonstrate packet traces in Wireshark.
+
+Files in this folder:
+- R_version/exp11a_tcp_calc_arith_server.cpp & client.cpp  (Port 8082)
+- R_version/exp11b_tcp_calc_trig_server.cpp  & client.cpp  (Port 8083)
+- K_version/Server.cpp & Client.cpp                        (Combined loop, Port 5011)
+- Socket.h & guide_and_viva.md
+
+--------------------------------------------------------------------------------
+PART A: ARITHMETIC CALCULATOR (R VERSION - PORT 8082)
+--------------------------------------------------------------------------------
+Open TWO terminals inside `11_tcp_calculator\R_version`:
+
+Compile:
+  g++ exp11a_tcp_calc_arith_server.cpp -lws2_32 -o srv11a.exe
+  g++ exp11a_tcp_calc_arith_client.cpp -lws2_32 -o cli11a.exe
+
+Run:
+1. Wireshark filter: `tcp.port == 8082`
+2. Terminal 1 (Server FIRST): `.\srv11a.exe`
+3. Terminal 2 (Client):       `.\cli11a.exe`
+   Sample input: `10 + 5` (or `25 * 4`, `10 / 0`)
+   Expected: `Result = 15`
+
+--------------------------------------------------------------------------------
+PART B: TRIGONOMETRY CALCULATOR (R VERSION - PORT 8083)
+--------------------------------------------------------------------------------
+Compile:
+  g++ exp11b_tcp_calc_trig_server.cpp -lws2_32 -o srv11b.exe
+  g++ exp11b_tcp_calc_trig_client.cpp -lws2_32 -o cli11b.exe
+
+Run:
+1. Wireshark filter: `tcp.port == 8083`
+2. Terminal 1 (Server FIRST): `.\srv11b.exe`
+3. Terminal 2 (Client):       `.\cli11b.exe`
+   Sample input: `sin 30` (or `cos 60`, `tan 45`)
+   Expected: `Result = 0.5`
+
+--------------------------------------------------------------------------------
+K VERSION (`K_version/` - PORT 5011)
+--------------------------------------------------------------------------------
+  cd K_version
+  g++ -std=c++17 Server.cpp -lws2_32 -o server.exe
+  g++ -std=c++17 Client.cpp -lws2_32 -o client.exe
+  (Runs a continuous loop until you type `exit` and handles both arithmetic + trig.)
+
+Two-PC Mode: Replace `"127.0.0.1"` in Client with Server PC's IP (`ipconfig`).
+================================================================================

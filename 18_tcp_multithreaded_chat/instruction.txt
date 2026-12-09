@@ -1,0 +1,46 @@
+================================================================================
+EXPERIMENT 18 - TCP MULTITHREADED CHAT (SOCKET PROGRAMMING + WIRESHARK)
+================================================================================
+
+Aim:
+Build a full-duplex multithreaded TCP chat between Server and Client where both
+sides can send and receive messages simultaneously without waiting for turns.
+
+Files in this folder:
+- R_version/exp18_tcp_chat_server.cpp  (Winsock + _beginthread, TCP port 8086)
+- R_version/exp18_tcp_chat_client.cpp  (includes pseudocode & explanation)
+- K_version/Server.cpp & Client.cpp    (C++17 std::thread, TCP port 5018)
+- Socket.h & guide_and_viva.md
+
+--------------------------------------------------------------------------------
+HOW TO RUN (R VERSION)
+--------------------------------------------------------------------------------
+Open TWO terminals inside `18_tcp_multithreaded_chat\R_version`:
+
+Compile:
+  g++ exp18_tcp_chat_server.cpp -lws2_32 -o srv18.exe
+  g++ exp18_tcp_chat_client.cpp -lws2_32 -o cli18.exe
+
+Step 1 (Wireshark):
+  Capture on loopback (or Wi-Fi/Ethernet for 2 PCs), filter `tcp.port == 8086`.
+
+Step 2 (Terminal 1 - Server FIRST):
+  .\srv18.exe
+
+Step 3 (Terminal 2 - Client):
+  .\cli18.exe
+
+Step 4 (Chat freely):
+  Type messages in EITHER window at any time without waiting for a reply!
+  Type `exit` in either window to quit.
+
+--------------------------------------------------------------------------------
+K VERSION (`K_version/` - PORT 5018)
+--------------------------------------------------------------------------------
+  cd K_version
+  g++ -std=c++17 -pthread Server.cpp -lws2_32 -o server.exe
+  g++ -std=c++17 -pthread Client.cpp -lws2_32 -o client.exe
+  (Type `bye` to end chat.)
+
+Two-PC Mode: Replace `"127.0.0.1"` in Client with Server PC's IP (`ipconfig`).
+================================================================================

@@ -1,0 +1,32 @@
+================================================================================
+00 - SOCKET BASICS (QUICK REFERENCE)
+================================================================================
+
+What is in this folder?
+- Socket.h          : Helper header used by all programs in `K_version/`.
+- guide_and_viva.md : Detailed theory of TCP vs UDP Berkeley sockets and viva Q&A.
+
+Two C++ versions in each coding experiment folder:
+1) R version (`R_version/`):
+   - Standalone Windows Winsock2 programs (no extra header needed).
+   - Each file includes Pseudocode and a detailed Explanation at the bottom.
+   - Compile on Windows from inside `R_version/` with:
+       g++ filename.cpp -lws2_32 -o program.exe
+
+2) K version (`K_version/`):
+   - Uses `../Socket.h` (C++17, works on both Windows and Linux).
+   - Compile on Windows from inside `K_version/` with:
+       g++ -std=c++17 Server.cpp -lws2_32 -o server.exe
+       g++ -std=c++17 Client.cpp -lws2_32 -o client.exe
+     (For Exp 18 and 19 chat, also add `-pthread`.)
+
+Golden Rules for Every Socket Experiment:
+1. ALWAYS start the Server / Receiver FIRST, then start the Client / Sender.
+2. On 1 PC (testing locally): keep IP as `127.0.0.1`, and in Wireshark capture on
+   "Adapter for loopback traffic capture".
+3. On 2 PCs (peer-to-peer mode):
+   - Run `ipconfig` on the Server PC to find its IPv4 Address (e.g., 192.168.1.20).
+   - In the Client/Sender `.cpp` file, replace `"127.0.0.1"` with that IP and recompile.
+   - If Windows Firewall pops up, click "Allow access".
+   - In Wireshark, capture on "Ethernet" or "Wi-Fi" (NOT loopback).
+================================================================================

@@ -1,0 +1,52 @@
+================================================================================
+EXPERIMENT 14 - ANALYZE ETHERNET, IP, TCP & UDP PACKET FORMATS (WIRESHARK ONLY)
+================================================================================
+
+NOTE: There is NO program to write here. This experiment is ONLY Wireshark!
+(If you also save the capture as `.pcap`, you can feed it into Experiment 17!)
+
+Files in this folder:
+- exp14_quick_notes.md  (Short checklist + how to save `.pcap` for Exp 17)
+- guide_and_viva.md     (Detailed header diagrams, field meanings, & viva Q&A)
+
+--------------------------------------------------------------------------------
+STEP-BY-STEP INSTRUCTIONS
+--------------------------------------------------------------------------------
+1. Open Command Prompt and check your IP & MAC:
+     ipconfig /all
+   Note your IPv4 Address and Physical Address (MAC) on Wi-Fi or Ethernet.
+
+2. Open Wireshark -> double-click **Ethernet** or **Wi-Fi** (whichever is active).
+   IMPORTANT: Do NOT use "Adapter for loopback traffic capture" because loopback
+   traffic has NO Ethernet II header (no MAC addresses)!
+
+3. Generate TCP & UDP traffic in Command Prompt:
+     ping 8.8.8.8
+     ipconfig /flushdns
+     nslookup google.com        (generates UDP traffic on port 53)
+     curl http://example.com    (generates TCP handshake + HTTP on port 80)
+   (Or ping/run Exp 10/13 with a peer PC on the same LAN.)
+
+4. Click the RED Stop square in Wireshark.
+
+5. Inspect the 4 headers in the MIDDLE pane (click any field to highlight bytes):
+   a) ETHERNET II (14 bytes) [filter: `eth`]:
+      - Destination MAC (6 bytes) -> router MAC for internet, peer MAC for LAN
+      - Source MAC (6 bytes)      -> matches your `ipconfig /all` Physical Address
+      - Type (2 bytes)            -> `0x0800` (IPv4), `0x0806` (ARP)
+   b) IPv4 (20 bytes) [filter: `ip`]:
+      - Version (4), Header Length / IHL (20 bytes = 5 words), Total Length
+      - TTL (128 on Windows, 64 on Linux/Mac), Protocol (`1`=ICMP, `6`=TCP, `17`=UDP)
+      - Header Checksum, Source IP, Destination IP
+   c) TCP (20+ bytes) [filter: `tcp.port == 80` or `tcp`]:
+      - Source Port, Destination Port
+      - Sequence Number, Acknowledgment Number
+      - Flags (`SYN`, `SYN-ACK`, `ACK`, `PSH`, `FIN`), Window Size, Checksum
+   d) UDP (8 bytes) [filter: `udp` or `dns`]:
+      - Source Port, Destination Port, Length (8 + payload), Checksum
+      - Point out: NO sequence numbers, NO handshake, NO flags -> only 8 bytes!
+
+6. OPTIONAL (for Experiment 17):
+   File -> Save As -> Save as type: `Wireshark/tcpdump/... - pcap (*.pcap)`
+   Save as `capture.pcap` (NOT `.pcapng`!).
+================================================================================

@@ -1,0 +1,55 @@
+================================================================================
+EXPERIMENT 03 - HAMMING CODE ERROR DETECTION & CORRECTION (SOCKET + WIRESHARK)
+================================================================================
+
+Aim:
+Send an ASCII character encoded with Hamming code over a peer-to-peer socket,
+optionally flip 1 bit to simulate an error, detect & correct it at the receiver,
+and capture the traffic in Wireshark.
+
+Files in this folder:
+- R_version/exp03_hamming_sender.cpp    (12-bit Hamming(12,8) over UDP port 9003)
+- R_version/exp03_hamming_receiver.cpp  (includes pseudocode & explanation)
+- K_version/Sender.cpp                  (11-bit Hamming(11,7) over TCP port 5050)
+- K_version/Receiver.cpp
+- Socket.h                              (Used by K_version/)
+- guide_and_viva.md                     (Theory + viva Q&A)
+
+--------------------------------------------------------------------------------
+HOW TO RUN (R VERSION - RECOMMENDED, STANDALONE)
+--------------------------------------------------------------------------------
+Open TWO terminals inside `03_hamming_code\R_version`:
+
+Compile both (in Terminal 1):
+  g++ exp03_hamming_receiver.cpp -lws2_32 -o rx3.exe
+  g++ exp03_hamming_sender.cpp   -lws2_32 -o tx3.exe
+
+Step 1 (Terminal 1 - Receiver FIRST):
+  .\rx3.exe
+
+Step 2 (Wireshark):
+  Capture on "Adapter for loopback traffic capture" (or Wi-Fi/Ethernet for 2 PCs).
+  Display filter: `udp.port == 9003`
+
+Step 3 (Terminal 2 - Sender):
+  .\tx3.exe
+  Sample inputs:
+    Enter an ASCII character to send: A
+    Enter bit position to flip (1-12, or 0 for no error): 5
+
+Expected Result:
+- Receiver detects error at bit position 5, corrects it, prints decoded 'A',
+  and replies `ACK: Corrected bit 5`.
+- In Wireshark: you see the 12-byte payload (e.g. `010011000001`) and the ACK.
+
+--------------------------------------------------------------------------------
+IF USING K VERSION (`K_version/`)
+--------------------------------------------------------------------------------
+  cd K_version
+  g++ -std=c++17 Receiver.cpp -lws2_32 -o rx.exe
+  g++ -std=c++17 Sender.cpp   -lws2_32 -o tx.exe
+  (Wireshark filter: `tcp.port == 5050`. Run `.\rx.exe` first, then `.\tx.exe`.)
+
+Two-PC Peer-to-Peer Mode:
+  Replace `"127.0.0.1"` in Sender with the Receiver PC's IP (`ipconfig`), recompile.
+================================================================================

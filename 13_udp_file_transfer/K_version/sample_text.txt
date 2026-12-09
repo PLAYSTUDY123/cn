@@ -1,0 +1,2 @@
+Sample text file for Experiment 13 (UDP File Transfer).
+UDP sends chunks with 1-bit sequence numbers (0 and 1) and waits for ACKs.

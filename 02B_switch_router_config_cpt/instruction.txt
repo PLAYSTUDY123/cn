@@ -1,0 +1,80 @@
+================================================================================
+EXPERIMENT 02B - SWITCH & ROUTER CONFIGURATION + PORT ASSIGNMENT (PACKET TRACER)
+================================================================================
+
+Aim:
+Configure a Router and two Switches in Cisco Packet Tracer, assign switch ports,
+connect two LANs (192.168.1.0/24 and 192.168.2.0/24), and verify MAC tables.
+
+Files in this folder:
+- lan_lab.pkt       : Ready Cisco Packet Tracer lab file.
+- guide_and_viva.md : Complete step-by-step guide, IP plan, and viva Q&A.
+- images/           : Reference CLI screenshots (`01-router-config.png`, etc.).
+
+--------------------------------------------------------------------------------
+TOPOLOGY & IP PLAN
+--------------------------------------------------------------------------------
+- Devices: 1 Router (2911), 2 Switches (2960), 4 PCs. All Copper Straight-Through.
+- Connections:
+  - PC0 (Fa0) -> Switch0 (Fa0/1) | PC1 (Fa0) -> Switch0 (Fa0/2)
+  - PC2 (Fa0) -> Switch1 (Fa0/1) | PC3 (Fa0) -> Switch1 (Fa0/2)
+  - Switch0 (Gig0/1) -> Router0 (Gig0/0)
+  - Switch1 (Gig0/1) -> Router0 (Gig0/1)
+- PC IPs:
+  - PC0: 192.168.1.10 | Mask: 255.255.255.0 | Gateway: 192.168.1.1
+  - PC1: 192.168.1.11 | Mask: 255.255.255.0 | Gateway: 192.168.1.1
+  - PC2: 192.168.2.10 | Mask: 255.255.255.0 | Gateway: 192.168.2.1
+  - PC3: 192.168.2.11 | Mask: 255.255.255.0 | Gateway: 192.168.2.1
+
+--------------------------------------------------------------------------------
+CLI COMMANDS TO ENTER
+--------------------------------------------------------------------------------
+1) On Router0 (if asked "initial configuration dialog? [yes/no]:", type `no`):
+   enable
+   configure terminal
+   hostname R1
+   interface gigabitEthernet 0/0
+    ip address 192.168.1.1 255.255.255.0
+    no shutdown
+    exit
+   interface gigabitEthernet 0/1
+    ip address 192.168.2.1 255.255.255.0
+    no shutdown
+    exit
+   end
+   show ip interface brief
+
+2) On Switch0 (S1):
+   enable
+   configure terminal
+   hostname S1
+   interface fastEthernet 0/1
+    description PC0
+    switchport mode access
+    no shutdown
+    exit
+   interface fastEthernet 0/2
+    description PC1
+    switchport mode access
+    no shutdown
+    exit
+   interface gigabitEthernet 0/1
+    description Router-R1
+    switchport mode access
+    no shutdown
+    exit
+   end
+   show interfaces status
+
+3) On Switch1 (S2):
+   Same as Switch0, using `hostname S2` and descriptions `PC2`, `PC3`, `Router-R1`.
+
+--------------------------------------------------------------------------------
+VERIFY
+--------------------------------------------------------------------------------
+- On PC0 Command Prompt:
+    ping 192.168.1.11  -> Replies with TTL=128 (same LAN, no router crossed)
+    ping 192.168.2.10  -> Replies with TTL=127 (crossed 1 router: 128 - 1 = 127)
+- On Switch0/Switch1 CLI:
+    show mac address-table
+================================================================================

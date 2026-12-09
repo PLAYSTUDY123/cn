@@ -1,0 +1,46 @@
+================================================================================
+EXPERIMENT 08 - DYNAMIC ROUTING VIA SINGLE-AREA OSPFv2 (CISCO PACKET TRACER)
+================================================================================
+
+NOTE: This is a CISCO PACKET TRACER (CPT) experiment.
+- Main file: `router_ospf.pkt` (open in Cisco Packet Tracer)
+- Extra C++ demo: `R_version/exp08_ospf_dijkstra.cpp` (only if asked for code!)
+
+Files in this folder:
+- router_ospf.pkt                   : Ready Cisco Packet Tracer topology.
+- guide_and_viva.md                 : Complete CPT walkthrough + viva Q&A.
+- images/                           : Topology screenshot.
+- R_version/exp08_ospf_dijkstra.cpp : Optional C++ Dijkstra SPF simulation.
+
+--------------------------------------------------------------------------------
+QUICK CPT SETUP & COMMANDS (3 ROUTERS R1 - R2 - R3 + 3 PCs)
+--------------------------------------------------------------------------------
+Connections (Copper Cross-Over):
+- R1 (G0/0) <-> R2 (G0/0)  [10.0.12.0/30: .1 and .2]
+- R2 (G0/1) <-> R3 (G0/0)  [10.0.23.0/30: .1 and .2]
+- R1 (G0/1) <-> PC1 (Fa0)  [192.168.1.1 /24 | PC1: 192.168.1.10 gw 192.168.1.1]
+- R2 (G0/2) <-> PC2 (Fa0)  [192.168.2.1 /24 | PC2: 192.168.2.10 gw 192.168.2.1]
+- R3 (G0/1) <-> PC3 (Fa0)  [192.168.3.1 /24 | PC3: 192.168.3.10 gw 192.168.3.1]
+
+1) Set IPs & `no shutdown` on all router interfaces (see `guide_and_viva.md`).
+2) Enable Single-Area OSPFv2 (Area 0, wildcard = 255.255.255.255 - mask):
+   On R1:
+     router ospf 1
+      network 10.0.12.0 0.0.0.3 area 0
+      network 192.168.1.0 0.0.0.255 area 0
+   On R2:
+     router ospf 1
+      network 10.0.12.0 0.0.0.3 area 0
+      network 10.0.23.0 0.0.0.3 area 0
+      network 192.168.2.0 0.0.0.255 area 0
+   On R3:
+     router ospf 1
+      network 10.0.23.0 0.0.0.3 area 0
+      network 192.168.3.0 0.0.0.255 area 0
+
+3) Verify:
+   - Press "Fast Forward Time" ~30-40s until neighbors reach FULL.
+   - Router CLI: `show ip ospf neighbor` and `show ip route ospf` (routes marked O, AD=110)
+   - PC1 Command Prompt: `ping 192.168.3.10` -> Replies with TTL=125 (crossed 3 routers!).
+   - `tracert 192.168.3.10` -> 192.168.1.1 -> 10.0.12.2 -> 10.0.23.2 -> 192.168.3.10.
+================================================================================

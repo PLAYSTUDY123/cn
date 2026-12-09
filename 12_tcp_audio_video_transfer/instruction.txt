@@ -1,0 +1,51 @@
+================================================================================
+EXPERIMENT 12 - TCP BERKELEY SOCKETS: AUDIO & VIDEO FILE TRANSFER
+================================================================================
+
+Aim:
+Transfer binary media files (Audio `.mp3`/`.wav` and Video `.mp4`) over TCP
+sockets and inspect the chunked TCP segments in Wireshark.
+
+Files in this folder:
+- R_version/exp12_tcp_media_server.cpp  (Port 8084, binary mode)
+- R_version/exp12_tcp_media_client.cpp  (Port 8084, binary mode)
+- K_version/Server.cpp & Client.cpp     (Port 5012, transfers multiple files)
+- Socket.h & guide_and_viva.md
+
+--------------------------------------------------------------------------------
+HOW TO RUN (R VERSION)
+--------------------------------------------------------------------------------
+Open TWO terminals inside `12_tcp_audio_video_transfer\R_version`:
+
+Compile:
+  g++ exp12_tcp_media_server.cpp -lws2_32 -o srv12.exe
+  g++ exp12_tcp_media_client.cpp -lws2_32 -o cli12.exe
+
+Prepare any small audio file (e.g., `song.mp3` or `test.wav`) and video file
+(e.g., `clip.mp4`) inside `R_version/`.
+
+Run 1 (Audio Transfer):
+1. Wireshark: capture on loopback (or Wi-Fi/Ethernet for 2 PCs), filter `tcp.port == 8084`
+2. Terminal 1 (Server FIRST): `.\srv12.exe`
+   Enter output filename: `recv_audio.mp3`
+3. Terminal 2 (Client): `.\cli12.exe`
+   Enter audio/video file to send: `song.mp3`
+Expected: Server prints `Received <N> bytes -> saved to recv_audio.mp3`. Open
+`recv_audio.mp3` to confirm it plays cleanly!
+
+Run 2 (Video Transfer):
+Repeat the exact same steps with `recv_video.mp4` on server and `clip.mp4` on client.
+
+--------------------------------------------------------------------------------
+K VERSION (`K_version/` - PORT 5012)
+--------------------------------------------------------------------------------
+  cd K_version
+  g++ -std=c++17 Server.cpp -lws2_32 -o server.exe
+  g++ -std=c++17 Client.cpp -lws2_32 -o client.exe
+
+In Wireshark:
+- Notice multiple `[ACK]` / `[PSH, ACK]` TCP segments carrying 4096-byte chunks
+  (split into ~1460-byte MSS segments on Ethernet), followed by `[FIN, ACK]`.
+
+Two-PC Mode: Replace `"127.0.0.1"` in Client with Server PC's IP (`ipconfig`).
+================================================================================

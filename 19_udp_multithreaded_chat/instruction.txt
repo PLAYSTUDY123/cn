@@ -1,0 +1,47 @@
+================================================================================
+EXPERIMENT 19 - UDP MULTITHREADED CHAT (SOCKET PROGRAMMING + WIRESHARK)
+================================================================================
+
+Aim:
+Build a full-duplex multithreaded UDP chat between Server and Client and
+observe connectionless datagrams in Wireshark.
+
+Files in this folder:
+- R_version/exp19_udp_chat_server.cpp  (Winsock + _beginthread, UDP port 8087)
+- R_version/exp19_udp_chat_client.cpp  (includes pseudocode & explanation)
+- K_version/Server.cpp & Client.cpp    (C++17 std::thread, UDP port 5019)
+- Socket.h & guide_and_viva.md
+
+--------------------------------------------------------------------------------
+HOW TO RUN (R VERSION)
+--------------------------------------------------------------------------------
+Open TWO terminals inside `19_udp_multithreaded_chat\R_version`:
+
+Compile:
+  g++ exp19_udp_chat_server.cpp -lws2_32 -o srv19.exe
+  g++ exp19_udp_chat_client.cpp -lws2_32 -o cli19.exe
+
+Step 1 (Wireshark):
+  Capture on loopback (or Wi-Fi/Ethernet for 2 PCs), filter `udp.port == 8087`.
+
+Step 2 (Terminal 1 - Server FIRST):
+  .\srv19.exe
+
+Step 3 (Terminal 2 - Client):
+  .\cli19.exe
+
+Step 4 (Chat):
+  IMPORTANT: Client must send the FIRST message (e.g., `hi`) so the Server
+  learns the Client's IP and port from `recvfrom()`. After that, both sides
+  can chat freely in any order! Type `exit` to quit.
+
+--------------------------------------------------------------------------------
+K VERSION (`K_version/` - PORT 5019)
+--------------------------------------------------------------------------------
+  cd K_version
+  g++ -std=c++17 -pthread Server.cpp -lws2_32 -o server.exe
+  g++ -std=c++17 -pthread Client.cpp -lws2_32 -o client.exe
+  (Client sends first message; type `bye` to end chat.)
+
+Two-PC Mode: Replace `"127.0.0.1"` in Client with Server PC's IP (`ipconfig`).
+================================================================================
